@@ -5,6 +5,7 @@
 
 import os
 import hashlib
+import time
 
 import requests
 try:
@@ -20,13 +21,16 @@ class PwnedAPI():
     """Simple wrapper for https://haveibeenpwned.com API."""
 
     def __init__(self):
-        self.headers = {'user-agent': f"pass-audit/{__version__}"}
+        self.headers = {
+            'user-agent': f"pass-audit/{__version__}", "Add-Padding": True,
+        }
 
     def password_range(self, prefix):
         """Query the haveibeenpwned API to retrieve the bucket ``prefix``."""
         url = f"https://api.pwnedpasswords.com/range/{prefix}"
         res = requests.get(url, headers=self.headers, verify=True)
         res.raise_for_status()
+        time.sleep(0.5)
 
         hashes = []
         counts = []
