@@ -1,4 +1,3 @@
-# -*- encoding: utf-8 -*-
 # pass-audit - test suite
 # Copyright (C) 2018-2022 Alexandre PUJOL <alexandre@pujol.io>.
 #
@@ -36,6 +35,7 @@ class TestPassAudit(tests.Test):
             ref_index = int(path[-1:]) - 1
             self.assertTrue(ref_counts[ref_index] == count)
 
+    @tests.skipIfNoModule('zxcvbn')
     def test_zxcvbn_weak(self):
         """Testing: pass audit for weak password with zxcvbn."""
         data = tests.getdata('Password/pwned/1')
@@ -44,6 +44,7 @@ class TestPassAudit(tests.Test):
         self.assertTrue(len(weak) == 1)
         self.assertTrue(weak[0][2]['score'] == 0)
 
+    @tests.skipIfNoModule('zxcvbn')
     def test_zxcvbn_strong(self):
         """Testing: pass audit for strong password with zxcvbn."""
         data = tests.getdata('Password/good')
@@ -66,6 +67,7 @@ class TestPassAudit(tests.Test):
         duplicated = audit.duplicates()
         self.assertTrue(len(duplicated) == 0)
 
+    @tests.skipIfNoModule('zxcvbn')
     def test_empty(self):
         """Testing: pass audit for empty password."""
         data = {'empty': {'password': ''}}

@@ -1,4 +1,3 @@
-# -*- encoding: utf-8 -*-
 # pass-audit - test suite
 # Copyright (C) 2018-2022 Alexandre PUJOL <alexandre@pujol.io>.
 #

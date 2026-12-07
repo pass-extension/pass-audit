@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # pass audit - Password Store Extension (https://www.passwordstore.org/)
 # Copyright (C) 2018-2022 Alexandre PUJOL <alexandre@pujol.io>.
 #
@@ -28,20 +27,32 @@ It provides:
 """
 
 import os
-import sys
 import shutil
+import sys
 import unittest
-from io import StringIO
 from contextlib import contextmanager
+from io import StringIO
 
 import pass_audit.__main__
 from pass_audit.passwordstore import PasswordStore
-
 
 tmp = "/tmp/tests/pass-audit/"  # nosec
 tests = os.path.abspath('tests')
 assets = os.path.join(tests, 'assets') + os.sep
 prefix = assets + 'audit-store'
+
+
+def _id(obj):
+    return obj
+
+
+def skipIfNoModule(name: str):
+    """Skip a test if an optional module is not installed."""
+    try:
+        __import__(name)
+    except ImportError:
+        return unittest.skip(f"Skipping: module {name} not installed.")
+    return _id
 
 
 @contextmanager
@@ -102,7 +113,7 @@ class Test(unittest.TestCase):
     prefix = ''
     gpgids = ['D4C78DB7920E1E27F5416B81CC9DB947CF90C77B', '']
 
-    def __init__(self, methodName='runTest'):  # noqa
+    def __init__(self, methodName='runTest'):
         super().__init__(methodName)
 
         # GPG keyring & pass settings

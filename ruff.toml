@@ -1,0 +1,12 @@
+target-version = "py311"
+
+[lint]
+# ruff defaults + docstrings and complexity from the old prospector setup
+extend-select = ["D", "C90"]
+ignore = [
+    "D100", "D107", "D203", "D213",
+    "RUF012",  # class-level mappings are read-only by design
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["D"]

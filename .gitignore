@@ -18,3 +18,16 @@ tests/assets/gnupg/random_seed
 
 # generated man pages
 share/man/man1/*.1
+
+# python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.build/
+.pkg/
+build/
+dist/
