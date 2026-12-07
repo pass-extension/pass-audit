@@ -1,10 +1,15 @@
 [paths]
 source = pass_audit
 
+[run]
+omit =
+    */virtualenv/*
+    */.local/*
+    /usr/*
+
 [report]
 exclude_lines =
     pragma: no cover
     except ImportError
-    if not ZXCVBN
-    if 'password' not in entry
+    if not pass_import.audit.ZXCVBN
     if __name__ == .__main__.:
