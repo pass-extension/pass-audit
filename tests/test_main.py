@@ -6,6 +6,7 @@ import os
 import shutil
 from unittest import mock
 
+import requests
 from pass_import.managers.passwordstore import PasswordStore
 
 import tests
@@ -130,3 +131,9 @@ class TestMain(tests.Test):
         with tests.captured() as (out, _):
             self.main(['Password/good'])
         self.assertNotIn('Duplicated', out.getvalue())
+
+    @mock.patch('requests.Session.get',
+                side_effect=requests.ConnectionError('down'))
+    def test_main_hibp_unreachable(self, _):
+        """Testing: haveibeenpwned.com unreachable (#34)."""
+        self.main(['Password/good'], 1, 'haveibeenpwned.com unreachable')
