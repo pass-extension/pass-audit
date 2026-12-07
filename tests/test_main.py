@@ -120,3 +120,13 @@ class TestMain(tests.Test):
         with tests.captured() as (_, err):
             self.main(['Password/', '-n', '1'])
         self.assertIn('3 passwords tested', err.getvalue())
+
+    @mock.patch('requests.Session.get', tests.mock_request)
+    def test_main_passwords_symlink(self):
+        """Testing: a symlinked entry is not a duplicate (#37)."""
+        path = os.path.join(self.prefix, 'Password/good/10.gpg')
+        os.symlink(os.path.join(self.prefix, 'Password/good/1.gpg'), path)
+        self.addCleanup(os.remove, path)
+        with tests.captured() as (out, _):
+            self.main(['Password/good'])
+        self.assertNotIn('Duplicated', out.getvalue())

@@ -121,7 +121,12 @@ def pass_read(msg, store, paths):
     """Read data from the password store."""
     msg.verbose("Reading the password store")
     data = []
+    seen = set()
     for path in paths:
+        real = os.path.realpath(os.path.join(store.prefix, f"{path}.gpg"))
+        if real in seen:  # Symlinked entry (#37)
+            continue
+        seen.add(real)
         try:
             msg.verbose(f"Reading {path}")
             entry = store.show(path)
