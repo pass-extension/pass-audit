@@ -2,21 +2,29 @@
 # Copyright (C) 2018-2022 Alexandre PUJOL <alexandre@pujol.io>.
 #
 
-import pass_audit.msg
+from pass_import.tools import Config
+
 import tests
 
 
+def msg(verbose=0, quiet=False):
+    """Get a Config with this verbosity."""
+    conf = Config()
+    conf.verbosity(verbose, quiet)
+    return conf
+
+
 class TestMsg(tests.Test):
-    """Test the Msg class."""
+    """Test the Config messages."""
 
     def setUp(self):
-        self.msg = pass_audit.msg.Msg()
+        self.msg = msg()
 
     def test_debug(self):
         """Testing: debug message."""
-        msg = pass_audit.msg.Msg(3)
+        msg3 = msg(3)
         with tests.captured() as (out, err):
-            msg.debug('debug message')
+            msg3.debug('debug message')
             message = out.getvalue().strip()
         self.assertEqual(err.getvalue().strip(), '')
         self.assertEqual(
@@ -32,9 +40,9 @@ class TestMsg(tests.Test):
 
     def test_verbose(self):
         """Testing: message verbose."""
-        msg = pass_audit.msg.Msg(1)
+        msg1 = msg(1)
         with tests.captured() as (out, err):
-            msg.verbose('verbose message')
+            msg1.verbose('verbose message')
             message = out.getvalue().strip()
         self.assertEqual(err.getvalue().strip(), '')
         self.assertEqual(
@@ -50,9 +58,9 @@ class TestMsg(tests.Test):
         self.assertEqual(err.getvalue().strip(), '')
         self.assertEqual(message, '\x1b[1m  .  \x1b[0mclassic message')
 
-        msg = pass_audit.msg.Msg(1, True)
+        quiet = msg(1, True)
         with tests.captured() as (out, err):
-            msg.message('classic message')
+            quiet.message('classic message')
             message = out.getvalue().strip()
             print(message)
         self.assertEqual(err.getvalue().strip(), '')

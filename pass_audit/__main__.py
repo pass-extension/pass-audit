@@ -14,9 +14,9 @@ from pass_import.__main__ import zxcvbn_parse
 from pass_import.audit import Audit
 from pass_import.errors import PMError
 from pass_import.managers.passwordstore import PasswordStore
+from pass_import.tools import Config
 
 from pass_audit import __version__
-from pass_audit.msg import Msg
 
 
 class ArgParser(ArgumentParser):
@@ -86,7 +86,8 @@ def setup():
     """Read program arguments & sanity checks."""
     parser = ArgParser()
     arg = parser.parse_args(sys.argv)
-    msg = Msg(arg.verbose, arg.quiet)
+    msg = Config()
+    msg.verbosity(arg.verbose, arg.quiet)
     if arg.install_extension:
         install_extension(msg)
         sys.exit(0)
