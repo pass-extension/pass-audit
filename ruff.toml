@@ -10,3 +10,6 @@ ignore = [
 
 [lint.per-file-ignores]
 "tests/**" = ["D"]
+
+[lint.mccabe]
+max-complexity = 15
