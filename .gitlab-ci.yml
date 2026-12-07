@@ -1,15 +1,16 @@
 ---
-
 include:
   - template: Security/SAST.gitlab-ci.yml
 
 stages:
   - tests
-  - dist
+  - build
+  - install
   - deploy
 
 variables:
   DEBIAN_FRONTEND: noninteractive
+  PKGDEST: $CI_PROJECT_DIR/.pkg
   SAST_DEFAULT_ANALYZERS: bandit
 
 # Dependencies definitions
@@ -33,11 +34,6 @@ variables:
   stage: tests
   before_script:
     - apt-get update -q && apt-get install -y pass python3-pip grep
-
-.distribution:
-  extends: .script
-  stage: dist
-
 
 # Jobs definitions
 # ----------------
@@ -68,31 +64,59 @@ python 3.11:
   image: python:3.11
   extends: .tests
 
-# Distribution tests
+# Package build
 
-archlinux:
-  image: archlinux
-  extends: .distribution
-  before_script:
-    - pacman -Syu --noconfirm --noprogressbar python-pip which grep pass
+.build:
+  stage: build
+  dependencies:
+    - python 3.14
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - $PKGDEST/*
 
-ubuntu:
-  image: ubuntu
-  extends: .distribution
-  before_script:
-    - apt-get update -q && apt-get install -y pass python3-pip grep
+.build-dpkg:
+  extends: .build
+  script:
+    - sudo chown -R build:build /builds/
+    - git config --global --add safe.directory $CI_PROJECT_DIR
+    - sudo apt-get update -q && sudo apt-get build-dep -y .
+    - make build-dpkg
 
-debian:
-  image: debian
-  extends: .distribution
-  before_script:
-    - apt-get update -q && apt-get install -y pass python3-pip grep
+build debian:
+  extends: .build-dpkg
+  image: registry.gitlab.com/roddhjav/builders/debian:13
 
-fedora:
-  image: fedora
-  extends: .distribution
-  before_script:
-    - dnf -y install --setopt=install_weak_deps=False gpg pass python3-pip grep which
+build ubuntu:
+  extends: .build-dpkg
+  image: registry.gitlab.com/roddhjav/builders/ubuntu:26.04
+
+# Package install & test
+
+.check: &check
+  - cd ~
+  - pass audit --help
+
+.install:
+  stage: install
+
+install debian:
+  extends: .install
+  image: debian:13
+  dependencies:
+    - build debian
+  script:
+    - apt-get update -q && apt-get install -y $PKGDEST/*.deb
+    - *check
+
+install ubuntu:
+  extends: .install
+  image: ubuntu:26.04
+  dependencies:
+    - build ubuntu
+  script:
+    - apt-get update -q && apt-get install -y $PKGDEST/*.deb
+    - *check
 
 # Code coverage deployment
 
