@@ -39,7 +39,7 @@ classifiers = [
     "Topic :: Security :: Cryptography",
 ]
 
-dependencies = ["pass-import[audit]", "requests", "zxcvbn"]
+dependencies = ["pass-import[audit]", "requests"]
 
 [dependency-groups]
 dev = ["pytest", "pytest-cov", "ruff", "bandit"]

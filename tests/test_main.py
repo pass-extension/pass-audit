@@ -70,19 +70,19 @@ class TestMain(tests.Test):
         cmd = ['not_a_file']
         self.main(cmd, 1, 'not_a_file is not in the password store.')
 
-    @mock.patch('requests.get', tests.mock_request)
+    @mock.patch('requests.Session.get', tests.mock_request)
     def test_main_passwords_notpwned(self):
         """Testing: pass audit Password/notpwned."""
         cmd = ['Password/notpwned']
         self.main(cmd)
 
-    @mock.patch('requests.get', tests.mock_request)
+    @mock.patch('requests.Session.get', tests.mock_request)
     def test_main_passwords_pwned(self):
         """Testing: pass audit Password/pwned."""
         cmd = ['Password/pwned']
         self.main(cmd)
 
-    @mock.patch('requests.get', tests.mock_request)
+    @mock.patch('requests.Session.get', tests.mock_request)
     def test_main_passwords_duplicate(self):
         """Testing: pass audit for duplicates."""
         shutil.copy(os.path.join(self.store.prefix, 'Password/good/1.gpg'),
@@ -91,13 +91,13 @@ class TestMain(tests.Test):
         self.main(cmd)
         os.remove(os.path.join(self.store.prefix, 'Password/good/10.gpg'))
 
-    @mock.patch('requests.get', tests.mock_request)
+    @mock.patch('requests.Session.get', tests.mock_request)
     def test_main_passwords_good(self):
         """Testing: pass audit Password/good."""
         cmd = ['Password/good']
         self.main(cmd)
 
-    @mock.patch('requests.get', tests.mock_request)
+    @mock.patch('requests.Session.get', tests.mock_request)
     def test_main_passwords_all(self):
         """Testing: pass audit ."""
         cmd = ['']
@@ -114,7 +114,7 @@ class TestMain(tests.Test):
         dest = os.path.join(self.prefix, 'audit.bash')
         self.assertTrue(os.access(dest, os.X_OK))
 
-    @mock.patch('requests.get', tests.mock_request)
+    @mock.patch('requests.Session.get', tests.mock_request)
     def test_main_name(self):
         """Testing: pass audit -n 1."""
         with tests.captured() as (_, err):

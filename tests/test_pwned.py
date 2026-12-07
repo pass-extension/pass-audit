@@ -4,7 +4,8 @@
 
 from unittest import mock
 
-import pass_audit.audit
+import pass_import.audit
+
 import tests
 
 
@@ -12,9 +13,9 @@ class TestPwnedAPI(tests.Test):
     """Test the PwnedAPI class."""
 
     def setUp(self):
-        self.api = pass_audit.audit.PwnedAPI()
+        self.api = pass_import.audit.PwnedAPI()
 
-    @mock.patch('requests.get', tests.mock_request)
+    @mock.patch('requests.Session.get', tests.mock_request)
     def test_password_range(self):
         """Testing: https://api.haveibeenpwned.com/range API."""
         prefix = '21BD1'

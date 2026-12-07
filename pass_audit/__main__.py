@@ -9,11 +9,13 @@ from fnmatch import fnmatch
 from importlib.resources import files
 from pathlib import Path
 
+import pass_import.audit
+from pass_import.__main__ import zxcvbn_parse
+from pass_import.audit import Audit
 from pass_import.errors import PMError
 from pass_import.managers.passwordstore import PasswordStore
 
 from pass_audit import __version__
-from pass_audit.audit import PassAudit
 from pass_audit.msg import Msg
 
 
@@ -117,24 +119,18 @@ def setup():
 def pass_read(msg, store, paths):
     """Read data from the password store."""
     msg.verbose("Reading the password store")
-    data = {}
+    data = []
     for path in paths:
         try:
             msg.verbose(f"Reading {path}")
-            data[path] = store.show(path)
+            entry = store.show(path)
         except PMError as error:
             msg.warning(
                 f"Impossible to read {path} from the password store: {error}")
+            continue
+        entry['path'] = path
+        data.append(entry)
     return data
-
-
-def zxcvbn_parse(details):
-    """Nicely print the results from zxcvbn."""
-    sequence = ''
-    for seq in details.get('sequence', []):
-        sequence += f"{seq['token']}({seq['pattern']}) "
-    res = f"Score {details['score']} ({details['guesses']} guesses). "
-    return res + f"This estimate is based on the sequence {sequence}"
 
 
 def main():
@@ -142,28 +138,33 @@ def main():
     msg, store, paths = setup()
 
     data = pass_read(msg, store, paths)
-    audit = PassAudit(data, msg.verb)
+    audit = Audit(data)
 
     msg.verbose("Checking for breached passwords")
-    breached = audit.password()
-    for path, payload, count in breached:
-        msg.warning(f"Password breached: {payload} from {path} has"
-                    f" been breached {count} time(s).")
+    audit.password()
+    breached = audit.breached
+    for entry, count in breached:
+        msg.warning(f"Password breached: {entry['password']} from "
+                    f"{entry['path']} has been breached {count} time(s).")
 
     msg.verbose("Checking for weak passwords")
-    try:
-        weak = audit.zxcvbn()
-    except ImportError as error:
-        weak = []
-        msg.warning(f"python3-{error.name} not present, skipping check")
-    for path, payload, details in weak:
-        msg.warning(f"Weak password detected: {payload} from {path}"
-                    f" might be weak. {zxcvbn_parse(details)}")
+    if not pass_import.audit.ZXCVBN:
+        msg.warning("python3-zxcvbn-rs-py not present, skipping check")
+    audit.zxcvbn()
+    weak = audit.weak
+    for entry, details in weak:
+        msg.warning(f"Weak password detected: {entry['password']} from "
+                    f"{entry['path']} might be weak. {zxcvbn_parse(details)}")
+    for entry in audit.skipped:
+        msg.warning("Password too long for strength estimation (>72 chars),"
+                    f" skipped: {entry['path']}")
 
     msg.verbose("Checking for duplicated passwords")
-    duplicated = audit.duplicates()
-    for paths in duplicated:
-        msg.warning(f"Duplicated passwords detected in {', '.join(paths)}")
+    audit.duplicates()
+    duplicated = audit.duplicated
+    for entries in duplicated:
+        paths = ', '.join(entry['path'] for entry in entries)
+        msg.warning(f"Duplicated passwords detected in {paths}")
 
     if not breached and not weak and not duplicated:
         msg.success(f"None of the {len(data)} passwords tested are "
