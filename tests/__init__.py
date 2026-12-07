@@ -22,7 +22,6 @@ It provides:
   - tests.prefix Path to the reference audit repository.
   - tests.Tests() Base test class.
   - tests.captured() Context manager to capture stdout.
-  - tests.getdata() Get data from the reference repository.
   - tests.mock_request() Mock HIBP API response.
 """
 
@@ -33,27 +32,12 @@ import unittest
 from contextlib import contextmanager
 from io import StringIO
 
-from pass_import.managers.passwordstore import PasswordStore
-
 import pass_audit.__main__
 
 tmp = "/tmp/tests/pass-audit/"  # nosec
 tests = os.path.abspath('tests')
 assets = os.path.join(tests, 'assets') + os.sep
 prefix = assets + 'audit-store'
-
-
-def _id(obj):
-    return obj
-
-
-def skipIfNoModule(name: str):
-    """Skip a test if an optional module is not installed."""
-    try:
-        __import__(name)
-    except ImportError:
-        return unittest.skip(f"Skipping: module {name} not installed.")
-    return _id
 
 
 @contextmanager
@@ -66,17 +50,6 @@ def captured():
         yield sys.stdout, sys.stderr
     finally:
         sys.stdout, sys.stderr = old_out, old_err
-
-
-def getdata(root):
-    """Get data from the reference repository."""
-    data = []
-    store = PasswordStore(prefix)
-    for path in store.list(root):
-        entry = store.show(path)
-        entry['path'] = path
-        data.append(entry)
-    return data
 
 
 def mock_request(*args, **kwargs):
