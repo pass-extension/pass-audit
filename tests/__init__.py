@@ -35,7 +35,7 @@ from io import StringIO
 import pass_audit.__main__
 
 tmp = "/tmp/tests/pass-audit/"  # nosec
-tests = os.path.abspath('tests')
+tests = os.path.dirname(os.path.abspath(__file__))
 assets = os.path.join(tests, 'assets') + os.sep
 prefix = assets + 'audit-store'
 
@@ -95,7 +95,7 @@ class Test(unittest.TestCase):
         # GPG keyring & pass settings
         os.environ.pop('GPG_AGENT_INFO', None)
         os.environ.pop('PASSWORD_STORE_SIGNING_KEY', None)
-        os.environ['GNUPGHOME'] = os.path.join(os.getcwd(), assets + 'gnupg')
+        os.environ['GNUPGHOME'] = assets + 'gnupg'
 
     def _tmpdir(self, path=''):
         """Create a temporary test directory named after the testname."""
