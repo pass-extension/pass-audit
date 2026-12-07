@@ -4,9 +4,11 @@
 
 import os
 import shutil
+import subprocess  # nosec
 from unittest import mock
 
 import requests
+from pass_import.errors import PMError
 from pass_import.managers.passwordstore import PasswordStore
 
 import tests
@@ -114,6 +116,36 @@ class TestMain(tests.Test):
             del os.environ['PASSWORD_STORE_EXTENSIONS_DIR']
         dest = os.path.join(self.prefix, 'audit.bash')
         self.assertTrue(os.access(dest, os.X_OK))
+
+    def test_main_install_extension_signing(self):
+        """Testing: --install-extension with a signing key."""
+        self._tmpdir()
+        env = {'PASSWORD_STORE_EXTENSIONS_DIR': self.prefix,
+               'PASSWORD_STORE_SIGNING_KEY': self.gpgids[0]}
+        with mock.patch.dict(os.environ, env), \
+                tests.captured() as (out, _):
+            self.main(['--install-extension'], 0)
+        line = out.getvalue().strip().splitlines()[-1]
+        cmd = line[line.index('gpg '):].split()
+        dest = os.path.join(self.prefix, 'audit.bash')
+        subprocess.run(cmd, check=True, capture_output=True)  # nosec
+        subprocess.run(['gpg', '--verify', dest + '.sig', dest],  # nosec
+                       check=True, capture_output=True)
+
+    def test_main_store_error(self):
+        """Testing: password store error."""
+        with mock.patch('pass_audit.__main__.PasswordStore',
+                        side_effect=PMError('store error')):
+            self.main(['Password/'], 1, 'store error')
+
+    @mock.patch('requests.Session.get', tests.mock_request)
+    def test_main_password_too_long(self):
+        """Testing: password too long for strength estimation."""
+        self.store.insert({'path': 'Long/long', 'password': 'x' * 73})
+        self.addCleanup(shutil.rmtree, os.path.join(self.prefix, 'Long'))
+        with tests.captured() as (out, _):
+            self.main(['Long/long'])
+        self.assertIn('skipped: Long/long', out.getvalue())
 
     @mock.patch('requests.Session.get', tests.mock_request)
     def test_main_name(self):
