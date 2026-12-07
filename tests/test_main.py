@@ -101,3 +101,14 @@ class TestMain(tests.Test):
         """Testing: pass audit ."""
         cmd = ['']
         self.main(cmd)
+
+    def test_main_install_extension(self):
+        """Testing: python3 -m pass_audit --install-extension."""
+        self._tmpdir()
+        os.environ['PASSWORD_STORE_EXTENSIONS_DIR'] = self.prefix
+        try:
+            self.main(['--install-extension'], 0)
+        finally:
+            del os.environ['PASSWORD_STORE_EXTENSIONS_DIR']
+        dest = os.path.join(self.prefix, 'audit.bash')
+        self.assertTrue(os.access(dest, os.X_OK))

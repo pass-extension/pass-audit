@@ -5,6 +5,8 @@
 import os
 import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
+from importlib.resources import files
+from pathlib import Path
 
 from pass_audit import __version__
 from pass_audit.audit import PassAudit
@@ -41,6 +43,9 @@ class ArgParser(ArgumentParser):
                           help='Show the program version and exit.')
         self.add_argument('-n', '--name', type=str, default="*",
                           help="""Check only passwords with this filename""")
+        self.add_argument('--install-extension', action='store_true',
+                          help="Install the 'pass audit' extension for the "
+                               "current user and exit.")
         group = self.add_mutually_exclusive_group()
         group.add_argument('-v', '--verbose', action='count', default=0,
                            help='Set verbosity level, '
@@ -49,11 +54,27 @@ class ArgParser(ArgumentParser):
                            help='Be quiet.')
 
 
-def pass_extension_init():
-    """Create the entry point for the pass extension."""
-    path = os.environ.get('PASSWORD_STORE_EXTENSIONS_DIR', '')
-    with open(path + 'audit.bash', 'w') as file:
-        file.write(ENTRY_POINT)
+def install_extension(msg):
+    """Install the pass extension script in the user extension directory."""
+    store = os.environ.get('PASSWORD_STORE_DIR',
+                           os.path.expanduser('~/.password-store'))
+    extdir = Path(os.environ.get('PASSWORD_STORE_EXTENSIONS_DIR',
+                                 os.path.join(store, '.extensions')))
+    dest = extdir / 'audit.bash'
+    extdir.mkdir(parents=True, exist_ok=True)
+    dest.write_text(files('pass_audit').joinpath('audit.bash').read_text())
+    dest.chmod(0o700)
+    msg.success(f"Extension installed in {dest}")
+    if os.environ.get('PASSWORD_STORE_ENABLE_EXTENSIONS') != 'true':
+        msg.warning("pass only loads user extensions when enabled, add to "
+                    "your shell profile:")
+        msg.message("export PASSWORD_STORE_ENABLE_EXTENSIONS=true")
+    keys = os.environ.get('PASSWORD_STORE_SIGNING_KEY', '').split()
+    if keys:
+        cmd = ' '.join(f'--default-key {key}' for key in keys)
+        msg.warning("PASSWORD_STORE_SIGNING_KEY is set, pass will refuse to "
+                    "run the extension until it is signed. Run:")
+        msg.message(f"gpg {cmd} --yes --detach-sign {dest}")
 
 
 def setup():
@@ -61,6 +82,9 @@ def setup():
     parser = ArgParser()
     arg = parser.parse_args(sys.argv)
     msg = Msg(arg.verbose, arg.quiet)
+    if arg.install_extension:
+        install_extension(msg)
+        sys.exit(0)
 
     if not parser.passwordstore:
         msg.die("not running inside password-store.")
