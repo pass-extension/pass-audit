@@ -39,7 +39,7 @@ classifiers = [
     "Topic :: Security :: Cryptography",
 ]
 
-dependencies = ["requests", "zxcvbn"]
+dependencies = ["pass-import[audit]", "requests", "zxcvbn"]
 
 [dependency-groups]
 dev = ["pytest", "pytest-cov", "ruff", "bandit"]
@@ -60,3 +60,7 @@ include = ["pass_audit*"]
 
 [tool.setuptools.package-data]
 pass_audit = ["audit.bash"]
+
+# Dev only: drop once pass-import >= 3.6 is released.
+[tool.uv.sources]
+pass-import = { path = "../pass-import", editable = true }
