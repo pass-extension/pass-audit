@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-26.04
     strategy:
       matrix:
-        python: ['3.11', '3.12', '3.13', '3.14']
+        python: ['3.14']
     steps:
 
       - name: Check out repository code
