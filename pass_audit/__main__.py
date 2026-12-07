@@ -15,6 +15,7 @@ from pass_import.audit import Audit
 from pass_import.errors import PMError
 from pass_import.managers.passwordstore import PasswordStore
 from pass_import.tools import Config
+from requests import RequestException
 
 from pass_audit import __version__
 
@@ -147,7 +148,10 @@ def main():
     audit = Audit(data)
 
     msg.verbose("Checking for breached passwords")
-    audit.password()
+    try:
+        audit.password()
+    except RequestException as error:
+        msg.die(f"haveibeenpwned.com unreachable: {error}")
     breached = audit.breached
     for entry, count in breached:
         msg.warning(f"Password breached: {entry['password']} from "
