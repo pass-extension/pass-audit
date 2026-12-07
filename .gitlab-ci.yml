@@ -17,8 +17,9 @@ variables:
 # ------------------------
 
 .pip: &pip
+  - git clone --depth 1 https://github.com/pass-extension/pass-import.git ../pass-import
   - pip3 install --break-system-packages --upgrade
-    build installer setuptools uv pass-import[audit]
+    build installer setuptools uv ../pass-import[audit]
 
 .script:
   script:
@@ -33,7 +34,7 @@ variables:
   extends: .script
   stage: tests
   before_script:
-    - apt-get update -q && apt-get install -y pass python3-pip grep
+    - apt-get update -q && apt-get install -y pass python3-pip grep git
 
 # Jobs definitions
 # ----------------

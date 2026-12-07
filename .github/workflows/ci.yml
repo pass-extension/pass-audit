@@ -13,6 +13,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Get pass-import from git
+        run: git clone --depth 1 https://github.com/pass-extension/pass-import.git ../pass-import
+
       - uses: astral-sh/setup-uv@v10.4.0
 
       - name: Ruff
@@ -26,6 +29,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Get pass-import from git
+        run: git clone --depth 1 https://github.com/pass-extension/pass-import.git ../pass-import
 
       - uses: astral-sh/setup-uv@v10.4.0
 
@@ -43,6 +49,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Get pass-import from git
+        run: git clone --depth 1 https://github.com/pass-extension/pass-import.git ../pass-import
 
       - uses: astral-sh/setup-uv@v10.4.0
         with:
