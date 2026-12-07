@@ -4,8 +4,10 @@
 
 import os
 
+from pass_import.errors import PMError
+from pass_import.managers.passwordstore import PasswordStore
+
 import tests
-from pass_audit.passwordstore import PasswordStore, PasswordStoreError
 
 
 class TestExportPassGeneral(tests.Test):
@@ -21,7 +23,7 @@ class TestExportPassGeneral(tests.Test):
     def test_pass_environment_no_prefix(self):
         """Testing: no prefix."""
         os.environ.pop('PASSWORD_STORE_DIR', None)
-        with self.assertRaises(PasswordStoreError):
+        with self.assertRaises(PMError):
             PasswordStore()
 
     def test_pass_environment_variables(self):
@@ -41,7 +43,7 @@ class TestExportPassGeneral(tests.Test):
     def test_pass_exist(self):
         """Testing: store not initialized."""
         self.assertFalse(self.store.exist())
-        with self.assertRaises(PasswordStoreError):
+        with self.assertRaises(PMError):
             self.store._command(['insert', '--multiline', 'Test/test'], 'dummy')
         self._init_pass()
         self.assertTrue(self.store.exist())
@@ -102,15 +104,6 @@ class TestExportPassShow(tests.Test):
         self.assertEqual(self.store.list('Emails'), ref)
         ref = ['Emails/WS/dpbx@fner.ws', 'Emails/WS/dpbx@mnyfymt.ws']
         self.assertEqual(self.store.list('Emails/WS'), ref)
-
-    def test_pass_list_limit_filename(self):
-        """Testing: pass list **/<filename>"""
-        prefix = tests.assets + 'audit-store'
-        store = PasswordStore(prefix)
-        ref = ['Password/good/1', 'Password/notpwned/1', 'Password/pwned/1']
-        self.assertEqual(store.list(filename='1'), ref)
-        ref = ['dummy']
-        self.assertEqual(store.list(filename='dummy'), ref)
 
     def test_pass_show(self):
         """Testing: pass show Social/mastodon.social."""

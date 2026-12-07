@@ -6,8 +6,9 @@ import os
 import shutil
 from unittest import mock
 
+from pass_import.managers.passwordstore import PasswordStore
+
 import tests
-from pass_audit.passwordstore import PasswordStore
 
 
 class TestMain(tests.Test):
@@ -112,3 +113,10 @@ class TestMain(tests.Test):
             del os.environ['PASSWORD_STORE_EXTENSIONS_DIR']
         dest = os.path.join(self.prefix, 'audit.bash')
         self.assertTrue(os.access(dest, os.X_OK))
+
+    @mock.patch('requests.get', tests.mock_request)
+    def test_main_name(self):
+        """Testing: pass audit -n 1."""
+        with tests.captured() as (_, err):
+            self.main(['Password/', '-n', '1'])
+        self.assertIn('3 passwords tested', err.getvalue())

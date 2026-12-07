@@ -33,8 +33,9 @@ import unittest
 from contextlib import contextmanager
 from io import StringIO
 
+from pass_import.managers.passwordstore import PasswordStore
+
 import pass_audit.__main__
-from pass_audit.passwordstore import PasswordStore
 
 tmp = "/tmp/tests/pass-audit/"  # nosec
 tests = os.path.abspath('tests')

@@ -5,13 +5,16 @@
 import os
 import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
+from fnmatch import fnmatch
 from importlib.resources import files
 from pathlib import Path
+
+from pass_import.errors import PMError
+from pass_import.managers.passwordstore import PasswordStore
 
 from pass_audit import __version__
 from pass_audit.audit import PassAudit
 from pass_audit.msg import Msg
-from pass_audit.passwordstore import PasswordStore, PasswordStoreError
 
 
 class ArgParser(ArgumentParser):
@@ -92,13 +95,19 @@ def setup():
     if arg.paths == '':
         msg.message("Auditing whole store - this may take some time")
 
-    store = PasswordStore()
+    try:
+        store = PasswordStore()
+    except PMError as error:
+        msg.die(error)
     if not store.exist():
         msg.die("no password store to audit.")
     if not store.isvalid():
         msg.die('invalid user ID, password access aborted.')
 
-    paths = store.list(arg.paths, arg.name)
+    paths = store.list(arg.paths)
+    if paths != [arg.paths]:  # An exact entry ignores --name
+        paths = [path for path in paths
+                 if fnmatch(os.path.basename(path), arg.name)]
     if not paths:
         msg.die(f"{arg.paths} is not in the password store.")
 
@@ -113,7 +122,7 @@ def pass_read(msg, store, paths):
         try:
             msg.verbose(f"Reading {path}")
             data[path] = store.show(path)
-        except PasswordStoreError as error:
+        except PMError as error:
             msg.warning(
                 f"Impossible to read {path} from the password store: {error}")
     return data
