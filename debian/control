@@ -9,7 +9,8 @@ Build-Depends:
  pybuild-plugin-pyproject,
  python3-setuptools,
  python3-requests,
- python3-zxcvbn,
+ python3-python-zxcvbn-rs-py,
+ pass-extension-import,
  pass (>= 1.7.0),
 Standards-Version: 4.6.0.1
 Homepage: https://github.com/pass-extension/pass-audit
@@ -21,6 +22,8 @@ Depends:
   ${misc:Depends},
   ${python3:Depends},
   pass (>= 1.7.0),
+  pass-extension-import,
+  python3-python-zxcvbn-rs-py,
 Description: A password store extension for auditing a password repository.
  Passwords will be checked against the Python implementation of Dropbox' zxcvbn
  algorithm and Troy Hunt's Have I Been Pwned Service. It supports safe breached

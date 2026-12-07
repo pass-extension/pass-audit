@@ -88,7 +88,7 @@ You might also want to update the passwords imported using [`pass-update`][updat
 * Python 3.11+
 * `make`, `python3-build`, `python3-installer` and `python3-setuptools` to build and install it from source.
 * `python3-requests` (`apt install python3-requests` or `pip3 install requests`)
-* `python3-zxcvbn` (`pip3 install zxcvbn`)
+* `pass-import` (`pip3 install pass-import[audit]`)
 
 **ArchLinux**
 
