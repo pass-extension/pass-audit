@@ -1,23 +1,22 @@
-# -*- encoding: utf-8 -*-
 # pass audit - Password Store Extension (https://www.passwordstore.org/)
 # Copyright (C) 2018-2022 Alexandre PUJOL <alexandre@pujol.io>.
 #
 
 import os
 import shutil
-from subprocess import Popen, PIPE  # nosec
 from pathlib import Path
+from subprocess import PIPE, Popen  # nosec
 
 
 class PasswordStoreError(Exception):
     """Error in the execution of password store."""
 
 
-class PasswordStore():
+class PasswordStore:
     """Simple Password Store wrapper for python.
 
     Based on the PasswordStore class from pass-import.
-    See https://github.com/roddhjav/pass-import for more information.
+    See https://github.com/pass-extension/pass-import for more information.
 
     """
 

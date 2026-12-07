@@ -1,13 +1,13 @@
-# -*- encoding: utf-8 -*-
 # pass audit - Password Store Extension (https://www.passwordstore.org/)
 # Copyright (C) 2018-2022 Alexandre PUJOL <alexandre@pujol.io>.
 #
 
-import os
 import hashlib
+import os
 import time
 
 import requests
+
 try:
     from zxcvbn import zxcvbn
     ZXCVBN = True
@@ -17,7 +17,7 @@ except ImportError:
 from pass_audit import __version__
 
 
-class PwnedAPI():
+class PwnedAPI:
     """Simple wrapper for https://haveibeenpwned.com API."""
 
     def __init__(self):
@@ -41,7 +41,7 @@ class PwnedAPI():
         return (hashes, counts)
 
 
-class PassAudit():
+class PassAudit:
     """Pass audit main class."""
 
     def __init__(self, data, verbose):

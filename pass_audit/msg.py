@@ -1,4 +1,3 @@
-# -*- encoding: utf-8 -*-
 # pass audit - Password Store Extension (https://www.passwordstore.org/)
 # Copyright (C) 2018-2022 Alexandre PUJOL <alexandre@pujol.io>.
 #
@@ -6,8 +5,9 @@
 import sys
 
 
-class Msg():
+class Msg:
     """General class to manage output messages."""
+
     # Normal colors
     green = '\033[32m'
     yellow = '\033[33m'

@@ -1,12 +1,11 @@
-# -*- encoding: utf-8 -*-
 # pass-audit - test suite
 # Copyright (C) 2018-2022 Alexandre PUJOL <alexandre@pujol.io>.
 #
 
 import os
 
-from pass_audit.passwordstore import PasswordStore, PasswordStoreError
 import tests
+from pass_audit.passwordstore import PasswordStore, PasswordStoreError
 
 
 class TestExportPassGeneral(tests.Test):

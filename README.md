@@ -2,20 +2,17 @@
 
 # pass audit
 
-[![][travis]][travis-link] [![][gitlab]][gitlab-link] [![][coverage]][coverage-link] [![][quality]][quality-link] [![
-][release]][release-link]
+[![][workflow]][action] [![][gitlab]][gitlab-link] [![][coverage]][coverage-link] [![][release]][release-link]
 
 **A [pass] extension for auditing your password repository.**
 
+- TODO: As it is a really simple extension, it could be the best candidate for a first go at rust program
+- crate: https://github.com/shssoichiro/zxcvbn-rs
+- It could be made it rust in order to keep it close to the pass-import extension. It could also be implemented and shipped **before** pass-import v 4
 
 ## Description
-`pass audit` is a password-store extension for auditing your password repository.
-Passwords will be checked against the Python implementation of Dropbox'
-[`zxcvbn`][zxcvbn] algorithm and Troy Hunt's *Have I Been Pwned* Service.
-It supports safe breached password detection from [haveibeenpwned.com][HIBP]
-using a [K-anonymity][Kanonymity] method. Using this method, you do not need to
-(fully) trust the server that stores the breached password. You should read the
-[security consideration](#security-consideration) section for more information.
+
+`pass audit` is a password-store extension for auditing your password repository. Passwords will be checked against the Python implementation of Dropbox' [`zxcvbn`][zxcvbn] algorithm and Troy Hunt's *Have I Been Pwned* Service. It supports safe breached password detection from [haveibeenpwned.com][HIBP] using a [K-anonymity][Kanonymity] method. Using this method, you do not need to (fully) trust the server that stores the breached password. You should read the [security consideration](#security-consideration) section for more information.
 
 
 ## Usage
@@ -65,11 +62,7 @@ pass audit pwnedpasswords/
 
 **K-anonymity**
 
-This program uses K-anonymity to retrieve the knowledge of breached passwords
-from HIBP server. K-anonymity applied to breached password check on an untrusted
-remote server is a recent cryptographic approach. It means only the first five
-characters of the SHA1 hash of your password is sent to the server. It offers
-decent anonymity; nevertheless, it is not an entirely secure solution.
+This program uses K-anonymity to retrieve the knowledge of breached passwords from HIBP server. K-anonymity applied to breached password check on an untrusted remote server is a recent cryptographic approach. It means only the first five characters of the SHA1 hash of your password is sent to the server. It offers decent anonymity; nevertheless, it is not an entirely secure solution.
 
 More reading:
 * https://www.troyhunt.com/ive-just-launched-pwned-passwords-version-2/
@@ -77,15 +70,11 @@ More reading:
 
 **Mandatory Access Control (MAC)**
 
-AppArmor profiles for `pass` and `pass-audit` are available in 
-[`apparmor.d`][apparmor.d]. If your distribution support AppArmor, you can
-clone the [apparmor.d] and run: `sudo ./pick pass pass-import` to only install
-these AppArmor security profiles.
+AppArmor profiles for `pass` and `pass-audit` are available in [`apparmor.d`][apparmor.d]. If your distribution support AppArmor, you can clone the [apparmor.d] and run: `make && sudo make install pass pass-import` to only install these apparmor security profiles.
 
 **Network**
 
-pass-audit only needs to establish network connection to connect to the
-[haveibeenpwned.com][HIBP] server.
+pass-audit only needs to establish network connection to connect to the [haveibeenpwned.com][HIBP] server.
 
 **Password Update**
 
@@ -96,8 +85,8 @@ You might also want to update the passwords imported using [`pass-update`][updat
 
 **Requirements**
 * `pass 1.7.0` or greater.
-* Python 3.6+
-* `python3-setuptools` to build and install it.
+* Python 3.11+
+* `make`, `python3-build`, `python3-installer` and `python3-setuptools` to build and install it from source.
 * `python3-requests` (`apt install python3-requests` or `pip3 install requests`)
 * `python3-zxcvbn` (`pip3 install zxcvbn`)
 
@@ -136,82 +125,71 @@ pip install pass-audit
 
 **From git**
 ```sh
-git clone https://github.com/roddhjav/pass-audit/
+git clone https://github.com/pass-extension/pass-audit/
 cd pass-audit
-python3 setup.py install
+make
+sudo make install
 ```
 
 **Stable version**
 ```sh
-wget https://github.com/roddhjav/pass-audit/releases/download/v1.2/pass-audit-1.2.tar.gz
+wget https://github.com/pass-extension/pass-audit/releases/download/v1.2/pass-audit-1.2.tar.gz
 tar xzf pass-audit-1.2.tar.gz
 cd pass-audit-1.2
-python3 setup.py install
+make
+sudo make install
 ```
 
 [Releases][releases] and commits are signed using [`06A26D531D56C42D66805049C5469996F0DF68EC`][keys].
 You should check the key's fingerprint and verify the signature:
 ```sh
-wget https://github.com/roddhjav/pass-audit/releases/download/v1.2/pass-audit-1.2.tar.gz.asc
+wget https://github.com/pass-extension/pass-audit/releases/download/v1.2/pass-audit-1.2.tar.gz.asc
 gpg --recv-keys 06A26D531D56C42D66805049C5469996F0DF68EC
 gpg --verify pass-audit-1.2.tar.gz.asc
 ```
 
 **Local install**
 
-Alternatively, from git or a stable version you can do a local install with:
+Alternatively, from git or a stable version you can install it for your user
+only, along with the pass extension in your password store:
 ```sh
 cd pass-audit
-python3 setup.py install --user
+make local
 ```
-Remember to set `PASSWORD_STORE_ENABLE_EXTENSIONS` to `true` for the local
-extension to be enabled.
 
+> [!IMPORTANT]
+> pass only loads user extensions when `PASSWORD_STORE_ENABLE_EXTENSIONS` is
+> exactly `true`. Add it to your shell profile:
+> ```sh
+> export PASSWORD_STORE_ENABLE_EXTENSIONS=true
+> ```
 
 ## Contribution
+
 Feedback, contributors, pull requests are all very welcome.
 
 ### Contributors
+
  * [Tobias Girstmair](https://gir.st/) (zxcvbn)
 
-
-## License
-
-    Copyright (C) 2018-2022  Alexandre PUJOL and Contributors
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-
-[github-link]: https://github.com/roddhjav/pass-audit
-[travis]: https://img.shields.io/travis/roddhjav/pass-audit/master.svg?style=flat-square
-[travis-link]: https://travis-ci.com/roddhjav/pass-audit
-[gitlab]: https://gitlab.com/roddhjav/pass-audit/badges/master/pipeline.svg?style=flat-square
-[gitlab-link]: https://gitlab.com/roddhjav/pass-audit/pipelines
-[coverage]: https://gitlab.com/roddhjav/pass-audit/badges/master/coverage.svg?style=flat-square
-[coverage-link]: https://roddhjav.gitlab.io/pass-audit/
-[quality]: https://img.shields.io/codacy/grade/593851adcd354d179bf5b5b43eac0440/master.svg?style=flat-square
-[quality-link]: https://www.codacy.com/app/roddhjav/pass-audit
-[release]: https://img.shields.io/github/release/roddhjav/pass-audit.svg?maxAge=600&style=flat-square
-[release-link]: https://github.com/roddhjav/pass-audit/releases/latest
+[github-link]: https://github.com/pass-extension/pass-audit
+[workflow]: https://img.shields.io/endpoint.svg?url=https%3A%2F%2Factions-badge.atrox.dev%2Fpass-extension%2Fpass-audit%2Fbadge%3Fref%3Dmain&style=flat-square
+[action]: https://actions-badge.atrox.dev/pass-extension/pass-audit/goto?ref=main
+[gitlab]: https://gitlab.com/pass-extension/pass-audit/badges/main/pipeline.svg?style=flat-square
+[gitlab-link]: https://gitlab.com/pass-extension/pass-audit/pipelines
+[coverage]: https://gitlab.com/pass-extension/pass-audit/badges/main/coverage.svg?style=flat-square
+[coverage-link]: https://pass-extension.gitlab.io/pass-audit/
+[release]: https://img.shields.io/github/release/pass-extension/pass-audit.svg?maxAge=600&style=flat-square
+[release-link]: https://github.com/pass-extension/pass-audit/releases/latest
 [repology-link]: https://repology.org/project/pass-audit/versions
 
 [pass]: https://www.passwordstore.org/
 [apparmor.d]: https://github.com/roddhjav/apparmor.d
 [keys]: https://pujol.io/keys
 [repo]: https://pkg.pujol.io
-[update]: https://github.com/roddhjav/pass-update
+[update]: https://github.com/pass-extension/pass-update
 [aur]: https://aur.archlinux.org/packages/pass-audit
-[releases]: https://github.com/roddhjav/pass-audit/releases
+[releases]: https://github.com/pass-extension/pass-audit/releases
 [pass]: https://www.passwordstore.org/
 [Kanonymity]: https://en.wikipedia.org/wiki/K-anonymity
 [HIBP]: https://haveibeenpwned.com/

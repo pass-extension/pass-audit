@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pass-audit"
+version = "1.2"
+description = "A pass extension for auditing your password repository."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+keywords = [
+    "password-store",
+    "password",
+    "pass",
+    "pass-extension",
+    "audit",
+    "password-audit",
+    "haveibeenpwned",
+]
+authors = [{ name = "Alexandre Pujol", email = "alexandre@pujol.io" }]
+maintainers = [{ name = "Alexandre Pujol", email = "alexandre@pujol.io" }]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX",
+    "Operating System :: POSIX :: BSD",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security :: Cryptography",
+]
+
+dependencies = ["requests", "zxcvbn"]
+
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "ruff", "bandit"]
+
+[project.urls]
+Homepage = "https://github.com/pass-extension/pass-audit"
+Documentation = "https://github.com/pass-extension/pass-audit"
+Repository = "https://github.com/pass-extension/pass-audit"
+Source = "https://github.com/pass-extension/pass-audit"
+Issues = "https://github.com/pass-extension/pass-audit/issues"
+Changelog = "https://github.com/pass-extension/pass-audit/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+zip-safe = true
+
+[tool.setuptools.packages.find]
+include = ["pass_audit*"]
+
+[tool.setuptools.package-data]
+pass_audit = ["audit.bash"]

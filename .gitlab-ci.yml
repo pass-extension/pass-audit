@@ -4,7 +4,6 @@ include:
   - template: Security/SAST.gitlab-ci.yml
 
 stages:
-  - lint
   - tests
   - dist
   - deploy
@@ -17,15 +16,14 @@ variables:
 # ------------------------
 
 .pip: &pip
-  - pip3 install --break-system-packages --upgrade pip
   - pip3 install --break-system-packages --upgrade
-      coverage green pyaml requests  zxcvbn
+    build installer setuptools uv requests zxcvbn
 
 .script:
   script:
     - *pip
+    - make build
     - make tests
-    - make
     - make install
     - cd ~
     - pass audit --help
@@ -34,7 +32,7 @@ variables:
   extends: .script
   stage: tests
   before_script:
-    - apt-get update -q && apt-get install -y make pass python3-pip grep
+    - apt-get update -q && apt-get install -y pass python3-pip grep
 
 .distribution:
   extends: .script
@@ -44,36 +42,23 @@ variables:
 # Jobs definitions
 # ----------------
 
-# Code Linter
-
-bash:
-  stage: lint
-  image: koalaman/shellcheck-alpine
-  script:
-    - shellcheck --shell=bash audit.bash
-
-prospector:
-  stage: lint
-  image: python:latest
-  allow_failure: True
-  before_script:
-    - pip install 'prospector[with_everything]' requests zxcvbn
-  script:
-    - make lint
-
 sast:
-  stage: lint
+  stage: tests
 
 # Code tests
 
-python 3.13:
-  image: python:3.13
+python 3.14:
+  image: python:3.14
   extends: .tests
   coverage: '/\d+\%\s*$/'
   artifacts:
     expire_in: 2 days
     paths:
       - htmlcov/
+
+python 3.13:
+  image: python:3.13
+  extends: .tests
 
 python 3.12:
   image: python:3.12
@@ -83,46 +68,38 @@ python 3.11:
   image: python:3.11
   extends: .tests
 
-python 3.10:
-  image: python:3.10
-  extends: .tests
-
-python 3.9:
-  image: python:3.9
-  extends: .tests
-
 # Distribution tests
 
 archlinux:
   image: archlinux
   extends: .distribution
   before_script:
-    - pacman -Syu --noconfirm --noprogressbar make python-pip which grep pass
+    - pacman -Syu --noconfirm --noprogressbar python-pip which grep pass
 
 ubuntu:
   image: ubuntu
   extends: .distribution
   before_script:
-    - apt-get update -q && apt-get install -y make pass python3-pip grep
+    - apt-get update -q && apt-get install -y pass python3-pip grep
 
 debian:
   image: debian
   extends: .distribution
   before_script:
-    - apt-get update -q && apt-get install -y make pass python3-pip grep
+    - apt-get update -q && apt-get install -y pass python3-pip grep
 
 fedora:
   image: fedora
   extends: .distribution
   before_script:
-    - dnf -y install --setopt=install_weak_deps=False make gpg pass python-setuptools python3-pip grep which 
+    - dnf -y install --setopt=install_weak_deps=False gpg pass python3-pip grep which
 
 # Code coverage deployment
 
 pages:
   stage: deploy
   dependencies:
-    - python 3.13
+    - python 3.14
   script:
     - mv htmlcov/ public/
   artifacts:
