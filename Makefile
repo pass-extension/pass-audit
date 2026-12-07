@@ -46,7 +46,7 @@ lint:
 	@uv run ruff check pass_audit share tests
 
 security:
-	@uv run bandit -r pass_audit tests share
+	@uv run bandit --ini .bandit -r pass_audit tests share
 
 clean:
 	@rm -rf .coverage .pybuild .pytest_cache .ruff_cache build $(BUILD) dist \
