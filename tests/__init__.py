@@ -70,10 +70,12 @@ def captured():
 
 def getdata(root):
     """Get data from the reference repository."""
-    data = {}
+    data = []
     store = PasswordStore(prefix)
     for path in store.list(root):
-        data[path] = store.show(path)
+        entry = store.show(path)
+        entry['path'] = path
+        data.append(entry)
     return data
 
 
