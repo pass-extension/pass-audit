@@ -84,11 +84,11 @@ python 3.11:
     - sudo apt-get update -q && sudo apt-get build-dep -y .
     - make build-dpkg
 
-build debian:
+.build debian:
   extends: .build-dpkg
   image: registry.gitlab.com/roddhjav/builders/debian:13
 
-build ubuntu:
+.build ubuntu:
   extends: .build-dpkg
   image: registry.gitlab.com/roddhjav/builders/ubuntu:26.04
 
@@ -101,7 +101,7 @@ build ubuntu:
 .install:
   stage: install
 
-install debian:
+.install debian:
   extends: .install
   image: debian:13
   dependencies:
@@ -110,7 +110,7 @@ install debian:
     - apt-get update -q && apt-get install -y $PKGDEST/*.deb
     - *check
 
-install ubuntu:
+.install ubuntu:
   extends: .install
   image: ubuntu:26.04
   dependencies:
