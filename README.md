@@ -170,8 +170,8 @@ Feedback, contributors, pull requests are all very welcome.
  * [Tobias Girstmair](https://gir.st/) (zxcvbn)
 
 [github-link]: https://github.com/pass-extension/pass-audit
-[workflow]: https://img.shields.io/endpoint.svg?url=https%3A%2F%2Factions-badge.atrox.dev%2Fpass-extension%2Fpass-audit%2Fbadge%3Fref%3Dmain&style=flat-square
-[action]: https://actions-badge.atrox.dev/pass-extension/pass-audit/goto?ref=main
+[workflow]: https://img.shields.io/github/actions/workflow/status/pass-extension/pass-audit/ci.yml?branch=main&style=flat-square
+[action]: https://github.com/pass-extension/pass-audit/actions/workflows/ci.yml
 [gitlab]: https://gitlab.com/pass-extension/pass-audit/badges/main/pipeline.svg?style=flat-square
 [gitlab-link]: https://gitlab.com/pass-extension/pass-audit/pipelines
 [coverage]: https://gitlab.com/pass-extension/pass-audit/badges/main/coverage.svg?style=flat-square
