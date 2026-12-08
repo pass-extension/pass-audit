@@ -6,9 +6,6 @@
 
 **A [pass] extension for auditing your password repository.**
 
-- TODO: As it is a really simple extension, it could be the best candidate for a first go at rust program
-- crate: https://github.com/shssoichiro/zxcvbn-rs
-- It could be made it rust in order to keep it close to the pass-import extension. It could also be implemented and shipped **before** pass-import v 4
 
 ## Description
 
